@@ -1,0 +1,1 @@
+{"version":3,"file":"widget-config.module.js","sourceRoot":"","sources":["../../src/widget-config/widget-config.module.ts"],"names":[],"mappings":";;;;;;AAAA,OAAO,EAAE,MAAM,EAAE,MAAM,gBAAgB,CAAC;AACxC,OAAO,EAAE,sBAAsB,EAAE,MAAM,+BAA+B,CAAC;AAKhE,IAAM,kBAAkB,GAAxB,MAAM,kBAAkB;CAAG,CAAA;AAArB,kBAAkB;IAH9B,MAAM,CAAC;QACN,WAAW,EAAE,CAAC,sBAAsB,CAAC;KACtC,CAAC;GACW,kBAAkB,CAAG"}

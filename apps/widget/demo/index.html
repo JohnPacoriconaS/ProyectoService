@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demostración externa · Widget UPEA</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #102b4e; background: #f2f6fb; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; }
+    main { width: min(680px, 100%); padding: clamp(24px, 5vw, 48px); background: #fff; border: 1px solid #dce5f1; border-radius: 20px; box-shadow: 0 20px 60px #15365c14; }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 38px); }
+    p { color: #62758d; line-height: 1.6; }
+    .callout { margin: 22px 0; padding: 14px 16px; border-radius: 12px; background: #f3f7fc; font-size: 14px; }
+    label { display: block; margin: 22px 0 7px; font-size: 13px; font-weight: 700; }
+    input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #cad7e7; border-radius: 9px; font: inherit; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    button { min-height: 42px; padding: 9px 15px; border: 0; border-radius: 9px; background: #123c6a; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+    button.secondary { color: #123c6a; background: #e9f0f8; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    #status { min-height: 28px; margin-top: 22px; font-weight: 650; }
+    .fine { margin-top: 26px; font-size: 12px; }
+    :focus-visible { outline: 3px solid #e6a918; outline-offset: 3px; }
+  </style>
+  <script type="module" src="/widget.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Encuesta de satisfacción</h1>
+    <p>Aplicación HTML externa de prueba. La API key de integración se conserva en el proceso servidor local y no se envía al navegador.</p>
+    <div class="callout">El inicio de sesión simulado envía el identificador externo al servidor de demostración. En una integración real, el servidor lo obtiene de la sesión ya autenticada de la persona autenticada.</div>
+    <label for="external-user-id">Identificador externo de prueba</label>
+    <input id="external-user-id" autocomplete="off" maxlength="200" placeholder="Ej. QA-USUARIO-001">
+    <div class="actions">
+      <button id="login">Iniciar sesión de prueba</button>
+      <button id="during" class="secondary" disabled>Mostrar durante el uso</button>
+      <button id="manual" class="secondary" disabled>Abrir encuesta manualmente</button>
+      <button id="logout" class="secondary" disabled>Cerrar sesión</button>
+    </div>
+    <p id="status" role="status" aria-live="polite">Sesión cerrada.</p>
+    <p class="fine">El SDK solicita tokens temporales de usuario al servidor local cuando los necesita. Ningún token se guarda en localStorage o sessionStorage.</p>
+  </main>
+  <script>
+    const status = document.querySelector('#status');
+    const code = document.querySelector('#external-user-id');
+    const login = document.querySelector('#login');
+    const logout = document.querySelector('#logout');
+    const during = document.querySelector('#during');
+    const manual = document.querySelector('#manual');
+    let widgetContext;
+    let apiUrl;
+    let pendingLoginWidget = Promise.resolve();
+    const sessionId = crypto.randomUUID();
+    const scenario = new URLSearchParams(location.search).get('scenario') || 'LOGIN';
+
+    async function getUserToken() {
+      const response = await fetch('/demo/user-token', { method: 'POST', credentials: 'same-origin', cache: 'no-store' });
+      if (!response.ok) throw new Error('La sesión de prueba expiró.');
+      return (await response.json()).accessToken;
+    }
+    function setSignedIn(signedIn) {
+      login.disabled = signedIn;
+      code.disabled = signedIn;
+      logout.disabled = !signedIn;
+      during.disabled = !signedIn;
+      manual.disabled = !signedIn;
+    }
+    async function waitForSdk() {
+      if (window.SatisfaccionWidget) return;
+      await new Promise((resolve, reject) => {
+        const script = document.querySelector('script[src="/widget.js"]');
+        script.addEventListener('load', resolve, { once: true });
+        script.addEventListener('error', reject, { once: true });
+      });
+      if (!window.SatisfaccionWidget) throw new Error('El SDK no quedó disponible.');
+    }
+    login.addEventListener('click', async () => {
+      status.textContent = 'Validando la sesión de prueba…';
+      login.disabled = true;
+      try {
+        const response = await fetch('/demo/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ externalUserId: code.value.trim(), scenario }) });
+        if (!response.ok) throw new Error((await response.json()).message || 'No se pudo iniciar sesión.');
+        await waitForSdk();
+        const config = await fetch(`/demo/config?scenario=${encodeURIComponent(scenario)}`, { cache: 'no-store' }).then((r) => r.json());
+        apiUrl = config.apiUrl;
+        widgetContext = { apiUrl, getUserToken, sessionId };
+        pendingLoginWidget = window.SatisfaccionWidget.onLogin(widgetContext).catch(() => {});
+        setSignedIn(true);
+        status.textContent = 'Sesión iniciada. Se envió el evento LOGIN.';
+      } catch (error) {
+        setSignedIn(false);
+        status.textContent = error instanceof Error ? error.message : 'No se pudo iniciar sesión.';
+      }
+    });
+    during.addEventListener('click', async () => {
+      status.textContent = 'Solicitando encuesta para DURING…';
+      await pendingLoginWidget;
+      await window.SatisfaccionWidget.onDuring(widgetContext);
+      status.textContent = 'Evento DURING procesado según la configuración y frecuencia.';
+    });
+    manual.addEventListener('click', async () => {
+      status.textContent = 'Solicitando encuesta MANUAL…';
+      await pendingLoginWidget;
+      await window.SatisfaccionWidget.onManual(widgetContext);
+      status.textContent = 'Evento MANUAL procesado según la configuración y frecuencia.';
+    });
+    logout.addEventListener('click', () => {
+      logout.disabled = true;
+      status.textContent = 'Esperando el resultado de la encuesta de salida…';
+      window.SatisfaccionWidget.onLogout(widgetContext, async (result) => {
+        await fetch('/demo/logout', { method: 'POST', credentials: 'same-origin' });
+        window.SatisfaccionWidget.destroy();
+        setSignedIn(false);
+        status.textContent = `Sesión cerrada. Resultado: ${result}.`;
+      });
+    });
+  </script>
+</body>
+</html>

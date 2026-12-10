@@ -1,0 +1,30 @@
+﻿{
+    "name":  "@satisfaccion/widget",
+    "version":  "1.0.0",
+    "description":  "",
+    "main":  "index.js",
+    "scripts":  {
+                    "test":  "node --test test/*.test.mjs",
+                    "dev":  "vite",
+                    "demo":  "node demo/server.mjs",
+                    "build":  "vite build",
+                    "typecheck":  "tsc --noEmit"
+                },
+    "keywords":  [
+
+                 ],
+    "author":  "",
+    "license":  "ISC",
+    "type":  "module",
+    "devDependencies":  {
+                            "typescript":  "^7.0.2",
+                            "vite":  "^8.3.6"
+                        },
+    "dependencies":  {
+                         "@satisfaccion/api-client":  "workspace:*",
+                         "@satisfaccion/schemas":  "workspace:*",
+                         "@satisfaccion/types":  "workspace:*"
+                     },
+    "types":  "./src/index.d.ts",
+    "browser":  "./dist/widget.js"
+}

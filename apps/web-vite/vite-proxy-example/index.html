@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es-BO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prueba local del proxy same-origin</title>
+  </head>
+  <body>
+    <main>
+      <h1>Prueba local del proxy same-origin</h1>
+      <p>Esta página aislada verifica el proxy same-origin y el flujo de sesión contra NestJS. El panel administrativo principal usa React + Vite.</p>
+      <form id="login-form">
+        <label>
+          Correo administrativo
+          <input name="email" type="email" autocomplete="username" required />
+        </label>
+        <label>
+          Contraseña
+          <input name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit">Iniciar sesión de prueba</button>
+      </form>
+      <button id="session-button" type="button">Consultar sesión y obtener CSRF</button>
+      <button id="write-button" type="button">Probar escritura sin mutar datos</button>
+      <button id="refresh-button" type="button">Renovar sesión y CSRF</button>
+      <button id="logout-button" type="button">Cerrar sesión</button>
+      <p id="csrf-visibility"></p>
+      <pre id="result" aria-live="polite"></pre>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

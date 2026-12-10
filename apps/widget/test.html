@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prueba del widget de satisfacción</title>
+</head>
+<body>
+  <main>
+    <h1>Prueba del widget de satisfacción</h1>
+    <p>Origen de esta página (debe estar autorizado en la integración): <code id="page-origin"></code></p>
+    <label for="api-url">URL de la API</label>
+    <input id="api-url" type="url" value="http://localhost:3001">
+    <label for="access-token">Token temporal emitido por el backend institucional</label>
+    <input id="access-token" type="password" autocomplete="off" placeholder="Token de corta duración">
+    <div>
+      <button id="login" type="button">Mostrar encuesta</button>
+      <button id="logout" type="button" disabled>Limpiar widget</button>
+    </div>
+    <p id="status" role="status">Sin sesión.</p>
+  </main>
+  <script type="module" src="./dist/widget.js"></script>
+  <script>
+    const originLabel = document.getElementById('page-origin');
+    const apiInput = document.getElementById('api-url');
+    const tokenInput = document.getElementById('access-token');
+    const status = document.getElementById('status');
+    const loginButton = document.getElementById('login');
+    const logoutButton = document.getElementById('logout');
+    let widgetOptions;
+    originLabel.textContent = location.origin;
+
+    loginButton.addEventListener('click', async () => {
+      const apiUrl = apiInput.value.trim().replace(/\/$/, '');
+      const accessToken = tokenInput.value.trim();
+      if (!apiUrl || accessToken.length < 20) {
+        status.textContent = 'Completa la URL de API y un token temporal válido.';
+        return;
+      }
+      widgetOptions = { apiUrl, accessToken, sessionId: crypto.randomUUID() };
+      loginButton.disabled = true;
+      try {
+        await SatisfaccionWidget.init(widgetOptions);
+        status.textContent = 'Solicitud de encuesta procesada.';
+        logoutButton.disabled = false;
+      } catch {
+        status.textContent = 'El servicio no está disponible; la aplicación anfitriona sigue activa.';
+        loginButton.disabled = false;
+      }
+    });
+
+    logoutButton.addEventListener('click', () => {
+      SatisfaccionWidget.destroy();
+      widgetOptions = undefined;
+      tokenInput.value = '';
+      loginButton.disabled = false;
+      logoutButton.disabled = true;
+      status.textContent = 'Estado del widget y token temporal eliminados de memoria.';
+    });
+  </script>
+</body>
+</html>

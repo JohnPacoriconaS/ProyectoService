@@ -1,0 +1,12 @@
+**/node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+**/.next/
+**/.turbo/
+apps/web-vite/dist/
+**/coverage/
+*.tsbuildinfo
+backups/
+docker.env.local
+apps/api/.admin-seed.ps1

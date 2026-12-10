@@ -1,0 +1,253 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TriggerMoment {
+  LOGIN
+  LOGOUT
+  DURING
+  MANUAL
+}
+
+enum FrequencyUnit {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
+enum EvaluationAction {
+  SHOWN
+  SKIPPED
+  SUBMITTED
+}
+
+enum ObligationResolution {
+  SUBMITTED
+  SKIPPED
+}
+
+model System {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  code        String   @unique
+  description String?
+  baseUrl     String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  integration   Integration?
+  configuration WidgetConfiguration?
+  evaluations   SatisfactionEvaluation[]
+  interactions  WidgetInteraction[]
+  obligations   WidgetObligation[]
+
+  @@unique([baseUrl], where: raw("active = true"), map: "System_baseUrl_active_key")
+}
+
+model Integration {
+  id              String   @id @default(uuid()) @db.Uuid
+  systemId        String   @unique @db.Uuid
+  apiKeyHash      String   @unique
+  apiKeyEncrypted String?
+  allowedOrigins  String[] @default([])
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+
+  system      System             @relation(fields: [systemId], references: [id], onDelete: Cascade)
+  users       User[]
+  sessions    WidgetSession[]
+  obligations WidgetObligation[]
+}
+
+model User {
+  id             String   @id @default(uuid()) @db.Uuid
+  integrationId  String   @db.Uuid
+  externalUserId String
+  fullName       String?
+  email          String?
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  evaluations  SatisfactionEvaluation[]
+  interactions WidgetInteraction[]
+  sessions     WidgetSession[]
+  obligations  WidgetObligation[]
+  integration  Integration              @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@unique([integrationId, externalUserId])
+  @@index([integrationId, active])
+}
+
+model WidgetConfiguration {
+  id                 String          @id @default(uuid()) @db.Uuid
+  systemId           String          @unique @db.Uuid
+  triggerMoments     TriggerMoment[] @default([LOGIN])
+  frequencyInterval  Int             @default(1)
+  maxEvaluations     Int             @default(1)
+  frequencyUnit      FrequencyUnit   @default(MONTH)
+  promptDelayMinutes Int             @default(0)
+  promptDelaySeconds Int             @default(0)
+  allowSkip          Boolean         @default(true)
+  allowComments      Boolean         @default(true)
+  obligationEnabled  Boolean         @default(false)
+  warnOnExit         Boolean         @default(false)
+  requireOnReentry   Boolean         @default(false)
+  active             Boolean         @default(true)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  system System @relation(fields: [systemId], references: [id], onDelete: Cascade)
+}
+
+model SatisfactionEvaluation {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @db.Uuid
+  systemId        String    @db.Uuid
+  rating          Int?
+  comment         String?
+  lastEvaluatedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id])
+  system System @relation(fields: [systemId], references: [id])
+
+  history EvaluationHistory[]
+
+  @@unique([userId, systemId])
+  @@index([systemId])
+}
+
+model EvaluationHistory {
+  id           String   @id @default(uuid()) @db.Uuid
+  evaluationId String   @db.Uuid
+  rating       Int
+  comment      String?
+  answeredAt   DateTime @default(now())
+
+  evaluation SatisfactionEvaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+
+  @@index([evaluationId, answeredAt])
+  @@index([evaluationId, rating])
+  @@index([answeredAt, id])
+}
+
+model WidgetInteraction {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @db.Uuid
+  systemId   String           @db.Uuid
+  sessionId  String?
+  action     EvaluationAction
+  occurredAt DateTime         @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  system System @relation(fields: [systemId], references: [id])
+
+  @@unique([userId, systemId, sessionId, action])
+  @@index([userId, systemId, occurredAt])
+  @@index([systemId, action, occurredAt])
+}
+
+model WidgetSession {
+  id            String    @id @default(uuid()) @db.Uuid
+  jti           String    @unique
+  userId        String    @db.Uuid
+  integrationId String    @db.Uuid
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  integration Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@index([userId, integrationId, revokedAt])
+  @@index([expiresAt])
+}
+
+model WidgetObligation {
+  id            String                @id @default(uuid()) @db.Uuid
+  userId        String                @db.Uuid
+  systemId      String                @db.Uuid
+  integrationId String                @db.Uuid
+  resolution    ObligationResolution?
+  resolvedAt    DateTime?
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  system      System      @relation(fields: [systemId], references: [id], onDelete: Cascade)
+  integration Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@index([integrationId, userId, resolvedAt])
+  @@index([systemId, resolvedAt])
+  @@unique([userId, systemId])
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+
+  administrators AdminUser[]
+}
+
+model AdminUser {
+  id           String   @id @default(uuid()) @db.Uuid
+  fullName     String
+  email        String   @unique
+  passwordHash String
+  active       Boolean  @default(true)
+  roleId       String   @db.Uuid
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  role Role @relation(fields: [roleId], references: [id])
+
+  auditLogs     AuditLog[]
+  refreshTokens AdminRefreshToken[]
+}
+
+model AdminRefreshToken {
+  id              String    @id @default(uuid()) @db.Uuid
+  adminId         String    @db.Uuid
+  familyId        String    @db.Uuid
+  tokenHash       String    @unique
+  expiresAt       DateTime
+  familyExpiresAt DateTime
+  revokedAt       DateTime?
+  createdAt       DateTime  @default(now())
+
+  admin AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, expiresAt])
+  @@index([familyId, revokedAt])
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  adminId     String?  @db.Uuid
+  action      String
+  entity      String
+  entityId    String?
+  description String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  admin AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId, createdAt])
+  @@index([createdAt, id])
+}

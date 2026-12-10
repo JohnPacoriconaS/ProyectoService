@@ -1,0 +1,17 @@
+import * as Prisma from './internal/prismaNamespaceBrowser.js';
+export { Prisma };
+export * as $Enums from './enums.js';
+export * from './enums.js';
+export type System = Prisma.SystemModel;
+export type Integration = Prisma.IntegrationModel;
+export type User = Prisma.UserModel;
+export type WidgetConfiguration = Prisma.WidgetConfigurationModel;
+export type SatisfactionEvaluation = Prisma.SatisfactionEvaluationModel;
+export type EvaluationHistory = Prisma.EvaluationHistoryModel;
+export type WidgetInteraction = Prisma.WidgetInteractionModel;
+export type WidgetSession = Prisma.WidgetSessionModel;
+export type WidgetObligation = Prisma.WidgetObligationModel;
+export type Role = Prisma.RoleModel;
+export type AdminUser = Prisma.AdminUserModel;
+export type AdminRefreshToken = Prisma.AdminRefreshTokenModel;
+export type AuditLog = Prisma.AuditLogModel;

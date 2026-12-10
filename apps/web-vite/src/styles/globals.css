@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4efe5;
+  --foreground: #28221c;
+  --font-chakra-petch: "Chakra Petch";
+  --font-zen-old-mincho: "Zen Old Mincho";
+  --font-azeret-mono: "Azeret Mono";
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-chakra-petch);
+  --font-serif: var(--font-zen-old-mincho);
+  --font-display: var(--font-chakra-petch);
+  --font-mono: var(--font-azeret-mono);
+}
+
+:root[data-theme="light"] {
+  --background: #f4efe5;
+  --foreground: #28221c;
+}
+
+:root[data-theme="dark"] {
+  --background: #191716;
+  --foreground: #f3ede7;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-zen-old-mincho), serif;
+}
+

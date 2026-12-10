@@ -1,0 +1,5 @@
+# Copia este archivo como .admin-seed.ps1 y completa los tres valores.
+# .admin-seed.ps1 está excluido de Git. No compartas la contraseña.
+$env:LOCAL_ADMIN_FULL_NAME = 'REEMPLAZAR_NOMBRE'
+$env:LOCAL_ADMIN_EMAIL = 'REEMPLAZAR_CORREO'
+$env:LOCAL_ADMIN_PASSWORD = 'REEMPLAZAR_CON_UNA_CONTRASENA_DE_16_A_128_CARACTERES'

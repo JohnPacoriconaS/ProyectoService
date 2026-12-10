@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: postgres:17.12-alpine3.24
+    restart: unless-stopped
+    shm_size: 128mb
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set_POSTGRES_DB_in_docker.env.example}
+      POSTGRES_USER: ${POSTGRES_USER:?Set_POSTGRES_USER_in_docker.env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set_POSTGRES_PASSWORD_in_docker.env.example}
+      TZ: UTC
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+
+  redis:
+    image: redis:7.4.12-alpine3.22
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --requirepass
+      - ${REDIS_PASSWORD:?Set_REDIS_PASSWORD_in_docker.env.example}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set_REDIS_PASSWORD_in_docker.env.example}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Set_REDIS_PASSWORD_in_docker.env.example}
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-56379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+networks:
+  backend_internal:
+    driver: bridge
+    internal: false
+
+volumes:
+  postgres_data:
+  redis_data:
