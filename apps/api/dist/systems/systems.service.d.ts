@@ -12,23 +12,23 @@ export declare class SystemsService {
         cursor?: string;
     }): Promise<{
         data: {
+            integration: {
+                id: string;
+                createdAt: Date;
+                allowedOrigins: string[];
+                active: boolean;
+            } | null;
             id: string;
+            createdAt: Date;
+            active: boolean;
             name: string;
             code: string;
             description: string | null;
             baseUrl: string | null;
-            active: boolean;
-            createdAt: Date;
-            integration: {
-                id: string;
-                active: boolean;
-                createdAt: Date;
-                allowedOrigins: string[];
-            } | null;
             configuration: {
                 id: string;
-                active: boolean;
                 createdAt: Date;
+                active: boolean;
                 triggerMoments: import("../generated/prisma/enums.js").TriggerMoment[];
                 frequencyInterval: number;
                 maxEvaluations: number;
@@ -55,15 +55,15 @@ export declare class SystemsService {
     findOne(id: string): Promise<{
         integration: {
             id: string;
-            active: boolean;
             createdAt: Date;
             allowedOrigins: string[];
+            active: boolean;
         } | null;
         configuration: {
             id: string;
-            active: boolean;
             createdAt: Date;
             systemId: string;
+            active: boolean;
             triggerMoments: import("../generated/prisma/enums.js").TriggerMoment[];
             frequencyInterval: number;
             maxEvaluations: number;
@@ -79,38 +79,38 @@ export declare class SystemsService {
         } | null;
     } & {
         id: string;
+        createdAt: Date;
+        active: boolean;
         name: string;
         code: string;
         description: string | null;
         baseUrl: string | null;
-        active: boolean;
-        createdAt: Date;
     }>;
     create(data: CreateSystemInput, adminId: string): Promise<{
         id: string;
+        createdAt: Date;
+        active: boolean;
         name: string;
         code: string;
         description: string | null;
         baseUrl: string | null;
-        active: boolean;
-        createdAt: Date;
     }>;
     update(id: string, data: UpdateSystemInput, adminId: string): Promise<{
         id: string;
+        createdAt: Date;
+        active: boolean;
         name: string;
         code: string;
         description: string | null;
         baseUrl: string | null;
-        active: boolean;
-        createdAt: Date;
     }>;
     remove(id: string, adminId: string): Promise<{
         id: string;
+        createdAt: Date;
+        active: boolean;
         name: string;
         code: string;
         description: string | null;
         baseUrl: string | null;
-        active: boolean;
-        createdAt: Date;
     }>;
 }

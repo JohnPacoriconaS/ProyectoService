@@ -9,10 +9,10 @@ export declare class IntegrationsService {
         message: string;
         integration: {
             id: string;
-            active: boolean;
             createdAt: Date;
             systemId: string;
             allowedOrigins: string[];
+            active: boolean;
         };
         apiKey: string;
     }>;
@@ -23,15 +23,15 @@ export declare class IntegrationsService {
         cursor?: string;
     }): Promise<{
         data: {
-            id: string;
-            active: boolean;
-            createdAt: Date;
-            systemId: string;
-            allowedOrigins: string[];
             system: {
                 name: string;
                 code: string;
             };
+            id: string;
+            createdAt: Date;
+            systemId: string;
+            allowedOrigins: string[];
+            active: boolean;
         }[];
         nextCursor: string | null;
         hasMore: boolean;
@@ -46,29 +46,29 @@ export declare class IntegrationsService {
         message: string;
         integration: {
             id: string;
-            active: boolean;
             createdAt: Date;
             systemId: string;
             allowedOrigins: string[];
+            active: boolean;
         };
     }>;
     validateApiKey(apiKey: string): Promise<{
-        id: string;
-        active: boolean;
-        systemId: string;
-        allowedOrigins: string[];
         system: {
             id: string;
+            active: boolean;
             name: string;
             code: string;
-            active: boolean;
         };
+        id: string;
+        systemId: string;
+        allowedOrigins: string[];
+        active: boolean;
     } | null>;
     registerUser(data: RegisterUserInput, integrationId: string): Promise<{
         id: string;
-        active: boolean;
-        createdAt: Date;
         integrationId: string;
+        createdAt: Date;
+        active: boolean;
         externalUserId: string;
         fullName: string | null;
         email: string | null;
@@ -83,15 +83,15 @@ export declare class IntegrationsService {
     }>;
     deactivate(id: string, adminId: string): Promise<{
         id: string;
-        active: boolean;
         createdAt: Date;
         systemId: string;
+        active: boolean;
     }>;
     activate(id: string, adminId: string): Promise<{
         id: string;
-        active: boolean;
         createdAt: Date;
         systemId: string;
+        active: boolean;
     }>;
     rotateApiKey(id: string, adminId: string): Promise<{
         message: string;

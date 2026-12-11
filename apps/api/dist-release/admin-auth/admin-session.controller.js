@@ -81,7 +81,7 @@ let AdminSessionController = class AdminSessionController {
         if (countCookieOccurrences(request.headers.cookie, ADMIN_SESSION_COOKIE) > 1 ||
             countCookieOccurrences(request.headers.cookie, ADMIN_REFRESH_COOKIE) > 1 ||
             countCookieOccurrences(request.headers.cookie, ADMIN_CSRF_COOKIE) > 1) {
-            throw new UnauthorizedException('Cookies de sesiÃ³n duplicadas');
+            throw new UnauthorizedException('Cookies de sesión duplicadas');
         }
         const accessCookie = this.cookieValue(request, ADMIN_SESSION_COOKIE);
         let accessSessionValid = false;
@@ -100,7 +100,7 @@ let AdminSessionController = class AdminSessionController {
             if (!refreshCookie ||
                 refreshCookie.length < MIN_REFRESH_TOKEN_LENGTH ||
                 refreshCookie.length > MAX_REFRESH_TOKEN_LENGTH) {
-                throw new UnauthorizedException('SesiÃ³n administrativa no encontrada');
+                throw new UnauthorizedException('Sesión administrativa no encontrada');
             }
             await this.adminAuthService.validateRefreshSession(refreshCookie);
         }
@@ -109,7 +109,7 @@ let AdminSessionController = class AdminSessionController {
         }
         const csrfToken = this.cookieValue(request, ADMIN_CSRF_COOKIE);
         if (!this.csrfTokenService.verify(csrfToken)) {
-            throw new ForbiddenException('Token CSRF invÃ¡lido o expirado');
+            throw new ForbiddenException('Token CSRF inválido o expirado');
         }
         return { csrfToken };
     }

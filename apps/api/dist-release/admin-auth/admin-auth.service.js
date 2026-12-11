@@ -143,7 +143,7 @@ let AdminAuthService = class AdminAuthService {
                         action: 'UPDATE',
                         entity: 'AdminUser',
                         entityId: adminId,
-                        description: 'ActualizÃ³ su perfil administrativo',
+                        description: 'Actualizó su perfil administrativo',
                     },
                 });
                 if (passwordHash) {
@@ -166,7 +166,7 @@ let AdminAuthService = class AdminAuthService {
         }
         catch (error) {
             if (error instanceof Error && 'code' in error && error.code === 'P2002') {
-                throw new ConflictException('El correo electrÃ³nico ya estÃ¡ en uso');
+                throw new ConflictException('El correo electrónico ya está en uso');
             }
             throw error;
         }
@@ -217,7 +217,7 @@ let AdminAuthService = class AdminAuthService {
     }
     async hashNewPassword(currentPasswordHash, currentPassword, newPassword) {
         if (!currentPassword || !(await bcrypt.compare(currentPassword, currentPasswordHash))) {
-            throw new UnauthorizedException('La contraseÃ±a actual es incorrecta');
+            throw new UnauthorizedException('La contraseña actual es incorrecta');
         }
         return bcrypt.hash(newPassword, 12);
     }

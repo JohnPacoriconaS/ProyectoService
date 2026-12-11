@@ -109,6 +109,7 @@ export declare class EvaluationsController {
                 };
                 user: {
                     externalUserId: string;
+                    fullName: string | null;
                 };
             };
             answeredAt: Date;

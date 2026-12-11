@@ -17,9 +17,53 @@ Desde la raiz de este repositorio puedes generar los archivos para el framework 
 pnpm integration:install -- --framework laravel --target "C:\ruta\a\la-aplicacion" --api-url https://api.ejemplo.edu --sdk-url https://cdn.ejemplo.edu/widget.js
 ```
 
-Usa `codeigniter`, `next` o `nestjs` para los otros frameworks. El comando solo crea una carpeta nueva `satisfaccion-integration` dentro de la ruta indicada. Si esa carpeta ya existe, se detiene sin sobrescribirla. No edita rutas, archivos `.env`, dependencias, autenticacion ni base de datos. Tampoco recibe ni escribe la API key: completala en el gestor privado de secretos del servidor.
+Usa `codeigniter` para CodeIgniter 4, `codeigniter3` para CodeIgniter 3, o `next` y `nestjs` para los otros frameworks. El comando solo crea una carpeta nueva `satisfaccion-integration` dentro de la ruta indicada. Si esa carpeta ya existe, se detiene sin sobrescribirla. No edita rutas, archivos `.env`, dependencias, autenticacion ni base de datos. Tampoco recibe ni escribe la API key: completala en el gestor privado de secretos del servidor.
 
-Abre el `README.md` generado y revisa los bloques antes de copiarlos. Debes conectar la ruta a la autenticacion que ya usa la aplicacion y enlazar los tres eventos del widget con sus acciones actuales. El instalador no aplica esos cambios por su cuenta.
+Abre el `README.md` generado y revisa los bloques antes de copiarlos. Debes conectar la ruta a la autenticacion que ya usa la aplicacion. `bindHostActions` detecta LOGIN cuando la pagina autenticada puede emitir el token, intercepta salidas reconocibles e intercepta solo formularios o botones marcados con `data-satisfaccion-manual`. Los formularios comunes conservan su comportamiento. Usa `data-satisfaccion-logout` si una salida no se detecta por ruta o texto y `data-satisfaccion-ignore` para excluir controles. Para tareas AJAX, dispara `satisfaccion:tarea-finalizada` desde el callback de guardado exitoso; un evento no sobrevive a una recarga completa. Para logout JavaScript personalizado, enlaza los hooks manualmente.
+
+## 1.2 Publicar el archivo del widget
+
+El directorio `apps/widget/dist/` contiene el SDK del navegador en un solo archivo: `widget.js`. La compilacion integra la interfaz para evitar 404 por chunks auxiliares con nombres versionados.
+
+Hay dos opciones para alojar esos archivos:
+
+1. **En el mismo sistema CodeIgniter:** copia `apps/widget/dist/widget.js` a una carpeta publica, por ejemplo `public/assets/satisfaccion/widget.js`. Usa como `--sdk-url` o URL del widget `https://sistema.ejemplo.edu/assets/satisfaccion/widget.js`.
+2. **En un servidor estatico o CDN:** sube `widget.js` a la ruta del CDN. Usa la URL HTTPS del archivo, por ejemplo `https://cdn.ejemplo.edu/satisfaccion/widget.js`. Configura CORS para permitir el origen HTTPS del sistema externo, porque el navegador carga el SDK como modulo.
+
+En ambos casos, reemplaza `widget.js` despues de cada compilacion. El `sdk-url` se usa en el bloque de inicializacion que genera el panel o el instalador.
+
+## 1.3 Ajustes para CodeIgniter 3
+
+En el panel, selecciona **CodeIgniter 3**. El controlador generado es para `application/controllers/SatisfaccionWidget.php`, la ruta va en `application/config/routes.php` y la configuracion de servicio en `application/config/satisfaccion.php`. Configura `SATISFACCION_API_URL`, `SATISFACCION_INTEGRATION_ID` y `SATISFACCION_API_KEY` en el entorno de PHP-FPM o Apache para que `getenv()` las lea. No pongas la API key en una vista.
+
+El ejemplo toma el identificador desde `$this->session->userdata('user_id')`; reemplaza esa clave por la que tu login ya guarda. Habilita CSRF en `application/config/config.php`, agrega al layout autenticado las metas `csrf-token-name` y `csrf-token` que muestra el panel, y conserva el token en la solicitud al endpoint local. La ruta del widget se debe proteger con la misma sesion institucional.
+
+Genera el paquete aislado con `--framework codeigniter3`. El archivo `widget-init.html` usa el endpoint local `/api/satisfaccion/user-token`; copia sus bloques al layout autenticado y conecta los hooks con el login, logout y cierre de tarea reales.
+
+### Mostrar MANUAL despues de guardar una tarea por AJAX
+
+En el formulario de tarea, agrega `data-satisfaccion-ignore` para que el SDK no pause el guardado antes de enviarlo:
+
+```html
+<form id="guardar_nuevo_informe" method="post" data-satisfaccion-ignore>
+  <!-- campos del formulario -->
+</form>
+```
+
+En el JavaScript que ya envia ese formulario, dispara el evento solamente dentro del callback que confirma que el guardado tuvo exito:
+
+```javascript
+success: function (respuesta) {
+  // Conserva aqui el manejo actual de la respuesta y del modal.
+  window.dispatchEvent(new Event("satisfaccion:tarea-finalizada"));
+}
+```
+
+El listener incluido en `widget-init.html` espera un segundo y llama a `onManual(context)`. No agregues `data-satisfaccion-manual` al formulario en este flujo, porque ese atributo muestra la encuesta antes de enviar el formulario. Si el formulario hace un POST normal y recarga la pagina, no hay callback AJAX en el navegador: para saber que el servidor guardo correctamente, la respuesta debe incluir una señal de exito o el formulario debe enviarse por AJAX.
+
+### Nombre y codigo del usuario en el panel
+
+El panel muestra el `externalUserId` como codigo y el nombre completo si la integracion lo envia. En la plantilla CI3, configura `SATISFACCION_USER_NAME_SESSION_KEY` con la clave real donde el login guarda el nombre; por defecto usa `full_name`. El nombre se envia al emitir el token y se actualiza en el registro del usuario. Las respuestas antiguas sin nombre apareceran como "Nombre no registrado" hasta que ese usuario vuelva a autenticarse y el backend reciba su nombre.
 
 ## 2. Contrato HTTPS servidor a servidor
 

@@ -13,6 +13,8 @@ const frameworkAliases = new Map([
   ['laravel', 'Laravel'],
   ['codeigniter', 'CodeIgniter 4'],
   ['codeigniter4', 'CodeIgniter 4'],
+  ['codeigniter3', 'CodeIgniter 3'],
+  ['ci3', 'CodeIgniter 3'],
   ['next', 'Next.js'],
   ['nextjs', 'Next.js'],
   ['nestjs', 'NestJS'],
@@ -22,7 +24,7 @@ function help() {
   process.stdout.write(`Instala los archivos de integración en una carpeta aislada de una aplicación existente.
 
 Uso:
-  pnpm integration:install -- --framework <laravel|codeigniter|next|nestjs> --target <carpeta> --api-url <URL> --sdk-url <URL>
+  pnpm integration:install -- --framework <laravel|codeigniter|codeigniter3|next|nestjs> --target <carpeta> --api-url <URL> --sdk-url <URL>
 
 Opciones:
   --output <nombre>   Carpeta nueva que se creará dentro de --target (por defecto: satisfaccion-integration)
@@ -51,7 +53,7 @@ function parseArgs(args) {
 function normalizeFramework(input) {
   const framework = frameworkAliases.get(input.toLowerCase());
   if (!framework || !integrationFrameworks.includes(framework)) {
-    throw new Error('Framework inválido. Usa laravel, codeigniter, next o nestjs.');
+    throw new Error('Framework inválido. Usa laravel, codeigniter, codeigniter3, next o nestjs.');
   }
   return framework;
 }
@@ -81,6 +83,7 @@ function integrationReadme(framework, targetName, files) {
   const followUp = {
     Laravel: 'Copia la ruta y el controlador a los archivos Laravel indicados. La ruta conserva el middleware `auth`; verifica el guard real de tu aplicación.',
     'CodeIgniter 4': 'Copia la ruta y el controlador a los archivos CodeIgniter indicados. El ejemplo usa CodeIgniter Shield; adapta el filtro al login que ya utiliza tu aplicación.',
+    'CodeIgniter 3': 'Copia la ruta, el controlador y la configuración a los archivos CodeIgniter 3 indicados. Adapta la clave de sesión `user_id` al login real, habilita CSRF, agrega las metas csrf-token-name y csrf-token al layout y configura las variables de entorno en PHP-FPM o Apache.',
     'Next.js': 'Copia la ruta en App Router. Ajusta `@/auth` al helper de sesión existente y conserva la validación de origen.',
     NestJS: 'Copia los archivos al módulo Nest. Cambia `ExistingAccountSessionGuard` por el guard de sesión real y registra `SatisfaccionModule` en tu AppModule.',
   }[framework];
@@ -100,7 +103,7 @@ ${listedFiles}
 
 1. Copia las variables de `.env.satisfaccion.example` al gestor de secretos del servidor anfitrión. Completa allí la API key privada. No la pongas en el navegador, en una variable `NEXT_PUBLIC_*` ni en Git.
 2. Copia el controlador y la ruta al proyecto, revisando antes los puntos de autenticación que se indican abajo. La ruta debe obtener el ID desde la sesión del usuario autenticado.
-3. Copia `widget/widget-init.html` al layout autenticado y conecta `afterLogin`, `beforeLogout` y `beforeFinishTask` con las acciones reales de la aplicación.
+3. Copia `widget/widget-init.html` al layout autenticado. Llama `afterLogin` cuando el login termine; los formularios y salidas comunes se interceptan automaticamente. Usa `beforeLogout` o `beforeFinishTask` para acciones personalizadas que no usen formularios o enlaces comunes.
 4. Conserva CSRF y TLS. La instalación no cambia autenticación, archivos de rutas, dependencias ni base de datos.
 
 ## Ajuste de autenticación requerido

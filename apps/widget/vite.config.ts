@@ -12,7 +12,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       output: {
-        chunkFileNames: 'widget-ui-[hash].js',
+        codeSplitting: false,
       },
     },
   },

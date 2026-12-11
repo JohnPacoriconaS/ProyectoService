@@ -84,7 +84,7 @@ export type HistoryEntry = {
   comment: string | null;
   answeredAt: string;
   evaluation: {
-    user: { externalUserId: string };
+    user: { externalUserId: string; fullName?: string | null };
     system: { id: string; name: string; code: string };
   };
 };

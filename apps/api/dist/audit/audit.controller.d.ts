@@ -5,18 +5,18 @@ export declare class AuditController {
     findAll(query: unknown): Promise<{
         data: {
             id: string;
-            description: string | null;
             createdAt: Date;
+            description: string | null;
             action: string;
-            adminId: string | null;
             entity: string;
-            entityId: string | null;
-            metadata: import("@prisma/client/runtime/client").JsonValue;
             admin: {
                 id: string;
                 fullName: string;
                 email: string;
             } | null;
+            adminId: string | null;
+            entityId: string | null;
+            metadata: import("@prisma/client/runtime/client").JsonValue;
         }[];
         nextCursor: string | null;
         hasMore: boolean;
@@ -35,11 +35,11 @@ export declare class AuditController {
         } | null;
     } & {
         id: string;
-        description: string | null;
         createdAt: Date;
+        description: string | null;
         action: string;
-        adminId: string | null;
         entity: string;
+        adminId: string | null;
         entityId: string | null;
         metadata: import("@prisma/client/runtime/client").JsonValue | null;
     }>;

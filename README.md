@@ -19,13 +19,17 @@ Para distribuir eventos de tiempo real entre varias instancias de la API, config
 
 ## Preparar la integracion para una aplicacion externa
 
-El instalador genera archivos para Laravel, CodeIgniter 4, Next.js o NestJS dentro de una carpeta nueva y aislada en el proyecto destino. No modifica archivos existentes, instala dependencias ni toca la autenticacion o la base de datos. Requiere Node.js 24.
+El instalador genera archivos para Laravel, CodeIgniter 3, CodeIgniter 4, Next.js o NestJS dentro de una carpeta nueva y aislada en el proyecto destino. No modifica archivos existentes, instala dependencias ni toca la autenticacion o la base de datos. Requiere Node.js 24.
 
 ```powershell
 pnpm integration:install -- --framework laravel --target "C:\ruta\a\mi-aplicacion" --api-url https://api.ejemplo.edu --sdk-url https://cdn.ejemplo.edu/widget.js
 ```
 
 Revisa el `README.md` que crea el instalador y conecta manualmente la ruta con la autenticacion actual de la aplicacion anfitriona. No pases la API key en el comando: agregala luego al gestor de secretos del servidor. La guia completa esta en [FASE7_GUIA_INTEGRACION_SISTEMAS.md](docs/FASE7_GUIA_INTEGRACION_SISTEMAS.md).
+
+## Producción sin Docker
+
+Guía y plantilla de variables para ejecutar el sistema en un servidor institucional: [docs/PRODUCCION_SIN_DOCKER.md](docs/PRODUCCION_SIN_DOCKER.md) y [deploy/production.env.example](deploy/production.env.example).
 
 ## Infraestructura local
 

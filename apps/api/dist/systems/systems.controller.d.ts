@@ -4,23 +4,23 @@ export declare class SystemsController {
     constructor(systemsService: SystemsService);
     findAll(query: unknown): Promise<{
         data: {
+            integration: {
+                id: string;
+                createdAt: Date;
+                allowedOrigins: string[];
+                active: boolean;
+            } | null;
             id: string;
+            createdAt: Date;
+            active: boolean;
             name: string;
             code: string;
             description: string | null;
             baseUrl: string | null;
-            active: boolean;
-            createdAt: Date;
-            integration: {
-                id: string;
-                active: boolean;
-                createdAt: Date;
-                allowedOrigins: string[];
-            } | null;
             configuration: {
                 id: string;
-                active: boolean;
                 createdAt: Date;
+                active: boolean;
                 triggerMoments: import("../generated/prisma/enums.js").TriggerMoment[];
                 frequencyInterval: number;
                 maxEvaluations: number;
@@ -47,15 +47,15 @@ export declare class SystemsController {
     findOne(id: string): Promise<{
         integration: {
             id: string;
-            active: boolean;
             createdAt: Date;
             allowedOrigins: string[];
+            active: boolean;
         } | null;
         configuration: {
             id: string;
-            active: boolean;
             createdAt: Date;
             systemId: string;
+            active: boolean;
             triggerMoments: import("../generated/prisma/enums.js").TriggerMoment[];
             frequencyInterval: number;
             maxEvaluations: number;
@@ -71,38 +71,38 @@ export declare class SystemsController {
         } | null;
     } & {
         id: string;
+        createdAt: Date;
+        active: boolean;
         name: string;
         code: string;
         description: string | null;
         baseUrl: string | null;
-        active: boolean;
-        createdAt: Date;
     }>;
     create(body: unknown, request: any): Promise<{
         id: string;
+        createdAt: Date;
+        active: boolean;
         name: string;
         code: string;
         description: string | null;
         baseUrl: string | null;
-        active: boolean;
-        createdAt: Date;
     }>;
     update(id: string, body: unknown, request: any): Promise<{
         id: string;
+        createdAt: Date;
+        active: boolean;
         name: string;
         code: string;
         description: string | null;
         baseUrl: string | null;
-        active: boolean;
-        createdAt: Date;
     }>;
     remove(id: string, request: any): Promise<{
         id: string;
+        createdAt: Date;
+        active: boolean;
         name: string;
         code: string;
         description: string | null;
         baseUrl: string | null;
-        active: boolean;
-        createdAt: Date;
     }>;
 }

@@ -47,7 +47,7 @@ describe('overview dashboard API integration', () => {
           comment: 'Atencion clara',
           answeredAt: '2026-12-07T12:00:00.000Z',
           evaluation: {
-            user: { externalUserId: 'EXTERNAL-001' },
+            user: { externalUserId: 'EXTERNAL-001', fullName: 'María Pérez' },
             system: { id: 'system-1', name: 'Biblioteca', code: 'BIB' },
           },
         }], pagination: { page: 1, limit: 5, total: 1, totalPages: 1 } });
@@ -77,6 +77,7 @@ describe('overview dashboard API integration', () => {
     expect(container.textContent).toContain('Evaluaciones recientes');
     expect(container.textContent).toContain('Biblioteca');
     expect(container.textContent).toContain('EXTERNAL-001');
+    expect(container.textContent).toContain('María Pérez');
     expect(container.textContent).toContain('Configuración actualizada');
     expect(fetchMock).toHaveBeenCalledWith('/api/audit?page=1&limit=5', expect.objectContaining({
       credentials: 'same-origin',

@@ -12,6 +12,7 @@
     "infra:up": "docker compose --env-file docker.env.local up -d",
     "start:local": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1",
     "admin:bootstrap:local": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/bootstrap-admin-local.ps1",
+    "admin:bootstrap:production": "pnpm --filter @satisfaccion/api admin:bootstrap:production",
     "integration:install": "node scripts/install-external-integration.mjs",
     "infra:down": "docker compose --env-file docker.env.local down",
     "infra:ps": "docker compose --env-file docker.env.local ps",

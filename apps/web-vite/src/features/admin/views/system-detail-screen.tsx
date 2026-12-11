@@ -16,6 +16,7 @@ const frequencyLabels: Record<string, string> = {
 const widgetCodePlacement: Record<IntegrationFramework, string> = {
   Laravel: "Vista Blade autenticada, por ejemplo resources/views/layouts/app.blade.php.",
   "CodeIgniter 4": "Vista PHP autenticada, por ejemplo app/Views/layouts/main.php.",
+  "CodeIgniter 3": "Vista PHP autenticada del layout, por ejemplo application/views/layouts/main.php.",
   "Next.js": "Componente cliente del App Router que tenga acceso a la sesión.",
   NestJS: "Vista del frontend conectado; NestJS aloja la ruta segura del servidor, no la interfaz.",
 };
@@ -118,12 +119,14 @@ export function SystemDetailScreen({ system, onBack, onEdit, onDeactivate, onToa
   const configuration = system.configuration;
   const integrationCode = makeWidgetCode(framework, publicConfig.apiUrl, publicConfig.sdkUrl);
   const controllerCode = makeHostControllerCode(framework);
-  const widgetPlacement = `${widgetCodePlacement[framework]} Conecta afterLogin después del inicio de sesión, beforeLogout al botón de salida y beforeFinishTask al envío de la tarea/formulario.`;
+  const widgetPlacement = `${widgetCodePlacement[framework]} Llama afterLogin al completar el inicio de sesión. Los formularios se interceptan antes de enviarse y las salidas comunes antes de cerrar sesión. Usa data-satisfaccion-manual en botones/tareas sin formulario, data-satisfaccion-logout en salidas y data-satisfaccion-ignore para excluir controles.`;
+  const serverConfigFile = framework === "CodeIgniter 3"
+    ? { path: "Variables de entorno del servidor PHP", language: "ENV" as const }
+    : { path: framework === "Next.js" ? ".env.local" : ".env", language: "ENV" as const };
   const codeFiles: IntegrationCodeFile[] = [
     ...splitHostControllerCode(framework, controllerCode),
     {
-      path: framework === "Next.js" ? ".env.local" : ".env",
-      language: "ENV",
+      ...serverConfigFile,
       code: `SATISFACCION_API_URL=${publicConfig.apiUrl || "https://TU_API"}\nSATISFACCION_INTEGRATION_ID="PEGA_AQUI_EL_ID_DE_INTEGRACION"\nSATISFACCION_API_KEY="PEGA_AQUI_LA_API_KEY_PRIVADA"`,
     },
     ...(framework === "Laravel" ? [{
@@ -135,6 +138,11 @@ export function SystemDetailScreen({ system, onBack, onEdit, onDeactivate, onToa
       path: "app/Views/layouts/main.php",
       language: "HTML" as const,
       code: '<meta name="csrf-header" content="<?= csrf_header() ?>">\n<meta name="csrf-token" content="<?= csrf_hash() ?>">',
+    }] : []),
+    ...(framework === "CodeIgniter 3" ? [{
+      path: "application/views/layouts/main.php",
+      language: "HTML" as const,
+      code: '<meta name="csrf-token-name" content="<?php echo $this->security->get_csrf_token_name(); ?>">\n<meta name="csrf-token" content="<?php echo $this->security->get_csrf_hash(); ?>">',
     }] : []),
     ...(framework === "NestJS" ? [{
       path: "src/app.module.ts",
@@ -208,8 +216,8 @@ export function SystemDetailScreen({ system, onBack, onEdit, onDeactivate, onToa
           {integrationFrameworks.map((item) => <option key={item} value={item}>{item}</option>)}
         </SelectInput>
         {system.integration && <>
-          <div className="system-code-heading"><h4>Activación del widget · los tres eventos</h4><Button type="button" variant="secondary" onClick={() => void copy(integrationCode, "Hooks del widget")}><Icon name="copy" size={14} /> Copiar activación</Button></div>
-          <p className="integration-placement-note">Este bloque incluye inicio de sesión, cierre de sesión y fin de tarea/formulario. {widgetPlacement}</p>
+          <div className="system-code-heading"><h4>Activación automática del widget</h4><Button type="button" variant="secondary" onClick={() => void copy(integrationCode, "Código de activación")}><Icon name="copy" size={14} /> Copiar activación</Button></div>
+          <p className="integration-placement-note">Intercepta los envíos de formularios y las salidas comunes antes de continuar. {widgetPlacement}</p>
           <article className="integration-code-file integration-code-file--js">
             <header className="integration-code-file-header">
               <div className="integration-code-file-path"><span>JS</span><strong>Inicialización del widget</strong></div>

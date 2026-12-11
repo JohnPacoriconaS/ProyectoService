@@ -8,15 +8,15 @@ export declare class IntegrationsController {
     constructor(integrationsService: IntegrationsService, jwtService: JwtService, configService: ConfigService);
     findAll(query: unknown): Promise<{
         data: {
+            system: {
+                name: string;
+                code: string;
+            };
             id: string;
+            createdAt: Date;
             systemId: string;
             allowedOrigins: string[];
             active: boolean;
-            createdAt: Date;
-            system: {
-                code: string;
-                name: string;
-            };
         }[];
         nextCursor: string | null;
         hasMore: boolean;
@@ -54,33 +54,33 @@ export declare class IntegrationsController {
         message: string;
         integration: {
             id: string;
+            createdAt: Date;
             systemId: string;
             allowedOrigins: string[];
             active: boolean;
-            createdAt: Date;
         };
         apiKey: string;
     }>;
     deactivate(id: string, request: any): Promise<{
         id: string;
+        createdAt: Date;
         systemId: string;
         active: boolean;
-        createdAt: Date;
     }>;
     activate(id: string, request: any): Promise<{
         id: string;
+        createdAt: Date;
         systemId: string;
         active: boolean;
-        createdAt: Date;
     }>;
     update(id: string, body: unknown, request: any): Promise<{
         message: string;
         integration: {
             id: string;
+            createdAt: Date;
             systemId: string;
             allowedOrigins: string[];
             active: boolean;
-            createdAt: Date;
         };
     }>;
     rotateApiKey(id: string, request: any): Promise<{

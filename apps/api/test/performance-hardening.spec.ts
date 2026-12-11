@@ -64,6 +64,13 @@ describe('bounded and cursor-based administrative reads', () => {
     expect(findMany).toHaveBeenCalledWith(expect.objectContaining({
       cursor: { id: 'cursor-id' }, skip: 1, take: 3,
       orderBy: [{ answeredAt: 'desc' }, { id: 'desc' }],
+      select: expect.objectContaining({
+        evaluation: expect.objectContaining({
+          select: expect.objectContaining({
+            user: { select: { externalUserId: true, fullName: true } },
+          }),
+        }),
+      }),
     }));
     expect(result.data.map((row) => row.id)).toEqual(['first', 'second']);
     expect(result.nextCursor).toBe('second');

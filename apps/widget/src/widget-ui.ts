@@ -11,9 +11,15 @@ export function createWidget(options: WidgetOptions, onComplete: LogoutCompletio
   container.id = "satisfaccion-widget";
   container.innerHTML = `
     <style>
+      :host {
+        position: fixed; inset: 0; z-index: 999999; display: grid;
+        place-items: center; padding: 16px;
+        background: rgba(9, 25, 43, .32);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+      }
       #satisfaccion-widget {
-        position: fixed; right: 20px; bottom: 20px; z-index: 999999;
-        width: min(360px, calc(100vw - 32px)); color: #0d2e5c;
+        position: relative; width: min(420px, calc(100vw - 32px)); color: #0d2e5c;
         max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
         overflow-y: auto; overscroll-behavior: contain;
         --sat-ink: #0d2e5c; --sat-muted: #647a98; --sat-border: #dce5f1;
@@ -90,7 +96,8 @@ export function createWidget(options: WidgetOptions, onComplete: LogoutCompletio
       @keyframes sat-face-in { from { opacity: 0; transform: translateY(5px) scale(.82); } to { opacity: 1; transform: translateY(0) scale(1); } }
       @keyframes sat-face-selected { 0% { transform: scale(.88) rotate(0); } 48% { transform: scale(1.22) rotate(-8deg); } 76% { transform: scale(1.06) rotate(4deg); } 100% { transform: scale(1.12) rotate(0); } }
       @media (max-width: 420px) {
-        #satisfaccion-widget { right: 12px; bottom: 12px; width: calc(100vw - 24px); }
+        :host { padding: 12px; }
+        #satisfaccion-widget { width: calc(100vw - 24px); }
         #satisfaccion-widget .sat-card { padding: 16px; }
         #satisfaccion-widget .sat-score { gap: 6px; }
         #satisfaccion-widget .sat-score-face { width: 33px; height: 33px; }

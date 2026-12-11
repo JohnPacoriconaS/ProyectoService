@@ -387,7 +387,7 @@ export class EvaluationsService {
           answeredAt: true,
           evaluation: {
             select: {
-              user: { select: { externalUserId: true } },
+              user: { select: { externalUserId: true, fullName: true } },
               system: { select: { id: true, name: true, code: true } },
             },
           },

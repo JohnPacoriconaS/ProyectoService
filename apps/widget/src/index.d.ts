@@ -20,8 +20,10 @@ export interface SatisfaccionWidgetApi {
   trigger(options: SatisfaccionWidgetContext & { trigger?: WidgetTrigger }): Promise<void>;
   onLogin(context: SatisfaccionWidgetContext): Promise<void>;
   onLogout(context: SatisfaccionWidgetContext, onComplete?: (result: WidgetResult) => void): Promise<void>;
+  /** Pauses forms marked data-satisfaccion-manual and detected logout controls until the widget completes or is skipped. */
+  bindHostActions(context: SatisfaccionWidgetContext): () => void;
   onDuring(context: SatisfaccionWidgetContext): Promise<void>;
-  onManual(context: SatisfaccionWidgetContext): Promise<void>;
+  onManual(context: SatisfaccionWidgetContext, onComplete?: (result: WidgetResult) => void): Promise<void>;
   /** Backward-compatible alias for onManual. */
   onComplete(context: SatisfaccionWidgetContext): Promise<void>;
   destroy(): void;

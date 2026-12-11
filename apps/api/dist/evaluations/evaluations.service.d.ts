@@ -157,6 +157,7 @@ export declare class EvaluationsService {
                 };
                 user: {
                     externalUserId: string;
+                    fullName: string | null;
                 };
             };
             answeredAt: Date;

@@ -297,7 +297,7 @@ export function OverviewView({ setView }: { setView: (view: View) => void }) {
                 <TableRow>
                   <TableHead>FECHA</TableHead>
                   <TableHead>SISTEMA</TableHead>
-                  <TableHead>IDENTIFICADOR EXTERNO</TableHead>
+                  <TableHead>USUARIO / CÓDIGO</TableHead>
                   <TableHead>CALIFICACION</TableHead>
                   <TableHead>COMENTARIO</TableHead>
                 </TableRow>
@@ -312,7 +312,14 @@ export function OverviewView({ setView }: { setView: (view: View) => void }) {
                         <small>{entry.evaluation.system.code}</small>
                       </span>
                     </TableCell>
-                    <TableCell>{entry.evaluation.user.externalUserId ?? "Anonimo"}</TableCell>
+                    <TableCell>
+                      <span className="system-cell">
+                        <b>{entry.evaluation.user.fullName || "Nombre no registrado"}</b>
+                        <small className="user-code">
+                          Código: {entry.evaluation.user.externalUserId || "Anónimo"}
+                        </small>
+                      </span>
+                    </TableCell>
                     <TableCell>
                       <span className="table-rating"><Icon name="star" size={14} /> {entry.rating}.0</span>
                     </TableCell>

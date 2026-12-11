@@ -48,14 +48,14 @@ let IntegrationHmacGuard = IntegrationHmacGuard_1 = class IntegrationHmacGuard {
             !Buffer.isBuffer(request.rawBody)) {
             await this.auditRejection(integrationId, 'MALFORMED');
             this.logger.warn('Rejected server-to-server request.');
-            throw new UnauthorizedException('Firma de integraciÃ³n requerida');
+            throw new UnauthorizedException('Firma de integración requerida');
         }
         const timestampSeconds = Number(timestamp);
         if (!Number.isSafeInteger(timestampSeconds) ||
             Math.abs(Math.floor(Date.now() / 1000) - timestampSeconds) > MAX_CLOCK_SKEW_SECONDS) {
             await this.auditRejection(integrationId, 'EXPIRED');
             this.logger.warn('Rejected server-to-server request.');
-            throw new UnauthorizedException('Solicitud de integraciÃ³n vencida');
+            throw new UnauthorizedException('Solicitud de integración vencida');
         }
         if (!verifyIntegrationSignature(apiKey, {
             method: request.method,
@@ -66,23 +66,23 @@ let IntegrationHmacGuard = IntegrationHmacGuard_1 = class IntegrationHmacGuard {
         }, signature)) {
             await this.auditRejection(integrationId, 'INVALID_SIGNATURE');
             this.logger.warn('Rejected server-to-server request.');
-            throw new UnauthorizedException('Firma de integraciÃ³n invÃ¡lida');
+            throw new UnauthorizedException('Firma de integración inválida');
         }
         const client = this.redis.client;
         if (!integrationId || !client || client.status !== 'ready') {
-            throw new ServiceUnavailableException('La protecciÃ³n de solicitudes no estÃ¡ disponible');
+            throw new ServiceUnavailableException('La protección de solicitudes no está disponible');
         }
         let accepted;
         try {
             accepted = await client.set(`s2s:nonce:${integrationId}:${nonce}`, '1', 'EX', NONCE_TTL_SECONDS, 'NX');
         }
         catch {
-            throw new ServiceUnavailableException('La protecciÃ³n de solicitudes no estÃ¡ disponible');
+            throw new ServiceUnavailableException('La protección de solicitudes no está disponible');
         }
         if (accepted !== 'OK') {
             await this.auditRejection(integrationId, 'REPLAY');
             this.logger.warn('Rejected server-to-server request.');
-            throw new UnauthorizedException('Solicitud de integraciÃ³n repetida');
+            throw new UnauthorizedException('Solicitud de integración repetida');
         }
         return true;
     }

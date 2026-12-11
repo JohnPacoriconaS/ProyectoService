@@ -10,3 +10,4 @@ apps/web-vite/dist/
 backups/
 docker.env.local
 apps/api/.admin-seed.ps1
+apps/api/.admin-seed-production.ps1

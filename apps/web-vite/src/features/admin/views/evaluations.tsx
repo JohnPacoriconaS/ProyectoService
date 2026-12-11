@@ -246,8 +246,11 @@ function SystemEvaluationPanel({
                   <TableRow key={item.id}>
                     <TableCell>{formatDate(item.answeredAt, true)}</TableCell>
                     <TableCell>
-                      <span className="user-code">
-                        {item.evaluation.user.externalUserId}
+                      <span className="system-cell">
+                        <b>{item.evaluation.user.fullName || "Nombre no registrado"}</b>
+                        <small className="user-code">
+                          Código: {item.evaluation.user.externalUserId}
+                        </small>
                       </span>
                     </TableCell>
                     <TableCell>
