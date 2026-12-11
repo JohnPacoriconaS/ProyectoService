@@ -38,12 +38,12 @@ export declare class EvaluationsService {
         message: string;
         evaluation: {
             id: string;
+            userId: string;
             createdAt: Date;
             systemId: string;
-            updatedAt: Date;
-            userId: string;
             rating: number | null;
             comment: string | null;
+            updatedAt: Date;
             lastEvaluatedAt: Date | null;
         };
         nextEligibleAt: Date;
@@ -55,8 +55,8 @@ export declare class EvaluationsService {
     }>;
     registerInteraction(userId: string, systemId: string, data: WidgetInteractionInput): Promise<{
         id: string;
-        systemId: string;
         userId: string;
+        systemId: string;
         sessionId: string | null;
         action: import("../generated/prisma/enums.js").EvaluationAction;
         occurredAt: Date;
@@ -85,9 +85,9 @@ export declare class EvaluationsService {
     getAdminWidgetConfiguration(systemId: string): Promise<{
         configuration: {
             id: string;
-            active: boolean;
             createdAt: Date;
             systemId: string;
+            active: boolean;
             triggerMoments: import("../generated/prisma/enums.js").TriggerMoment[];
             frequencyInterval: number;
             maxEvaluations: number;
@@ -106,9 +106,9 @@ export declare class EvaluationsService {
         message: string;
         configuration: {
             id: string;
-            active: boolean;
             createdAt: Date;
             systemId: string;
+            active: boolean;
             triggerMoments: import("../generated/prisma/enums.js").TriggerMoment[];
             frequencyInterval: number;
             maxEvaluations: number;

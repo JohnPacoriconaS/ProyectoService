@@ -52,12 +52,12 @@ export declare class EvaluationsController {
         message: string;
         evaluation: {
             id: string;
+            userId: string;
             createdAt: Date;
             systemId: string;
-            updatedAt: Date;
-            userId: string;
             rating: number | null;
             comment: string | null;
+            updatedAt: Date;
             lastEvaluatedAt: Date | null;
         };
         nextEligibleAt: Date;
@@ -69,8 +69,8 @@ export declare class EvaluationsController {
     }>;
     registerInteraction(request: any, body: unknown): Promise<{
         id: string;
-        systemId: string;
         userId: string;
+        systemId: string;
         sessionId: string | null;
         action: import("../generated/prisma/enums.js").EvaluationAction;
         occurredAt: Date;
@@ -127,9 +127,9 @@ export declare class EvaluationsController {
         message: string;
         configuration: {
             id: string;
-            active: boolean;
             createdAt: Date;
             systemId: string;
+            active: boolean;
             triggerMoments: import("../generated/prisma/enums.js").TriggerMoment[];
             frequencyInterval: number;
             maxEvaluations: number;
@@ -147,9 +147,9 @@ export declare class EvaluationsController {
     getAdminWidgetConfiguration(systemId: string): Promise<{
         configuration: {
             id: string;
-            active: boolean;
             createdAt: Date;
             systemId: string;
+            active: boolean;
             triggerMoments: import("../generated/prisma/enums.js").TriggerMoment[];
             frequencyInterval: number;
             maxEvaluations: number;
