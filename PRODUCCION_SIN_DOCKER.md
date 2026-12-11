@@ -32,7 +32,7 @@ Si la universidad usará Neon como base, pide conectividad saliente desde el ser
 
 ## 2. Preparar el servidor
 
-El ejemplo supone Linux, Node.js 22.12 o posterior, Corepack y Git. Consulta los requisitos actuales de [NestJS](https://docs.nestjs.com/deployment).
+El ejemplo supone Linux, Node.js 22.12 o posterior, Corepack y Git. Usa pnpm `12.18.0`, fijado por el repositorio. Consulta los requisitos actuales de [NestJS](https://docs.nestjs.com/deployment).
 
 ~~~bash
 node --version
@@ -42,10 +42,10 @@ git --version
 
 El área de servidores debe instalar una versión de Node compatible con NestJS y Vite, y habilitar pnpm 12.18.0 según el packageManager del repositorio.
 
-Elige una ruta de ejemplo, por ejemplo /opt/proyectoservice, y clona allí la versión aprobada del proyecto:
+Clona la versión aprobada del proyecto. Cambia la URL, la rama y la ruta por las que te entregue el equipo:
 
 ~~~bash
-git clone <URL_DEL_REPOSITORIO> /opt/proyectoservice
+git clone --branch main https://git.universidad.edu/sistemas/ProyectoService.git /opt/proyectoservice
 cd /opt/proyectoservice
 corepack enable
 corepack prepare pnpm@12.18.0 --activate
@@ -53,6 +53,8 @@ pnpm install --frozen-lockfile
 ~~~
 
 No subas apps/api/.env, contraseñas ni archivos de secretos al repositorio.
+
+Si el repositorio es privado, configura primero una clave SSH de despliegue o el mecanismo aprobado por la institución. No pongas contraseñas o tokens Git directamente en la URL del comando.
 
 ## 3. Completar las variables de producción
 
@@ -197,29 +199,65 @@ El firewall público debe permitir solo HTTPS (y HTTP si se usa para redirigir a
 
 ## 8. Crear el primer administrador
 
-Después de compilar la API y aplicar las migraciones, puedes ingresar los datos en la terminal o configurarlos temporalmente en variables `PRODUCTION_ADMIN_*`. En Windows, prepara el archivo local que está excluido de Git:
+Este proceso crea **solo el primer administrador**. Hazlo después de aplicar migraciones, con la API compilada y con `apps/api/.env` apuntando a la base de producción correcta. El script se detiene si la base es `upea_dev`/`upea_test`, faltan las tablas o ya existe un administrador.
+
+### 8.1 Crear el administrador en Linux
+
+Ejecuta el bootstrap desde la raíz del repositorio y con el usuario de servicio que puede leer `apps/api/.env`:
+
+~~~bash
+cd /opt/proyectoservice
+sudo -u proyectoservice -H pnpm admin:bootstrap:production
+~~~
+
+Si `pnpm` no está en el `PATH` de `proyectoservice`, abre una shell como ese usuario, activa Corepack y ejecuta el comando desde `/opt/proyectoservice`:
+
+~~~bash
+sudo -u proyectoservice -H bash
+cd /opt/proyectoservice
+corepack pnpm admin:bootstrap:production
+~~~
+
+El asistente va paso por paso:
+
+1. **Comprueba el destino.** Muestra el nombre de la base y el host, pero oculta la URL completa y las credenciales. Verifica que sea la base de producción esperada.
+2. **Confirma el destino.** Copia exactamente la frase que imprime, con el formato `CREAR ADMIN nombre_base@host`, y escríbela en la terminal. Si no coincide, no se crea ninguna cuenta.
+3. **Escribe el nombre completo** que se verá en el panel.
+4. **Escribe el correo** que se usará para iniciar sesión. El sistema lo guarda en minúsculas.
+5. **Escribe la contraseña dos veces.** Debe tener entre 16 y 128 caracteres; no se muestran los caracteres mientras escribes.
+6. Espera `Administrador inicial de producción creado. No se mostraron las credenciales.`
+
+Ejemplo de la secuencia (la frase de confirmación real la genera el programa según el destino conectado):
+
+~~~text
+Destino: base satisfaccion, servidor postgres.interno.univ.edu:5432
+Para continuar, escribe exactamente "CREAR ADMIN satisfaccion@postgres.interno.univ.edu":
+Nombre completo del administrador: Nombre Apellido
+Correo del administrador: admin@universidad.edu
+Nueva contraseña (16-128 caracteres): [escritura oculta]
+Repita la contraseña: [escritura oculta]
+Administrador inicial de producción creado. No se mostraron las credenciales.
+~~~
+
+Inicia sesión en `https://admin.univ.edu/admin` (reemplaza el dominio por el configurado en Nginx) usando ese correo y contraseña. Guarda las credenciales en el gestor institucional. No las agregues a Git, al `.env` permanente ni a comandos visibles en el historial.
+
+Si el comando informa que ya hay administradores, no borres la cuenta ni vuelvas a ejecutar el bootstrap: está diseñado únicamente para la primera cuenta.
+
+### 8.2 Windows Server: alternativa con PowerShell
+
+Si producción usa Windows Server y la institución habilitó PowerShell, prepara el archivo local excluido de Git:
 
 ~~~powershell
 Copy-Item apps/api/.admin-seed-production.example.ps1 apps/api/.admin-seed-production.ps1
 ~~~
 
-Completa nombre, correo y contraseña en `apps/api/.admin-seed-production.ps1` y ejecútalo desde la raíz:
+Completa los cuatro valores en `apps/api/.admin-seed-production.ps1` y ejecútalo desde la raíz:
 
 ~~~powershell
 .\apps\api\.admin-seed-production.ps1
 ~~~
 
-En Linux o al usar un gestor de secretos, define estas cuatro variables en la sesión o entorno que ejecuta el comando: `PRODUCTION_ADMIN_FULL_NAME`, `PRODUCTION_ADMIN_EMAIL`, `PRODUCTION_ADMIN_PASSWORD` y `PRODUCTION_ADMIN_PASSWORD_CONFIRMATION`. Si no defines ninguna, el comando pregunta los datos de forma interactiva. No guardes estas variables en el `.env` permanente de la aplicación; elimina el archivo temporal cuando termine.
-
-El comando se ejecuta desde la raíz del repositorio:
-
-~~~bash
-pnpm admin:bootstrap:production
-~~~
-
-El inicializador exige NODE_ENV=production, comprueba que DATABASE_URL corresponde a una base PostgreSQL, que existen las tablas y que aún no hay administradores. Muestra la base y el host detectados; para continuar debes escribir exactamente CREAR ADMIN NOMBRE_BASE@HOST. Solo permite crear el administrador inicial y no cambia cuentas existentes. Las credenciales no se muestran en pantalla.
-
-No ejecutes este comando desde CI sin terminal interactiva. El comando admin:bootstrap:local sigue siendo exclusivamente para la base local upea_dev.
+Este archivo guarda la contraseña en texto: limita su acceso y elimínalo inmediatamente después. El script todavía exige confirmar en una terminal el destino de producción. No guardes las cuatro variables `PRODUCTION_ADMIN_*` en el `.env` permanente ni ejecutes este proceso desde CI sin terminal interactiva. El comando `admin:bootstrap:local` es exclusivamente para `upea_dev`.
 
 ## 9. Verificar antes de anunciar el sistema
 
@@ -231,3 +269,31 @@ No ejecutes este comando desde CI sin terminal interactiva. El comando admin:boo
 - Existe respaldo de PostgreSQL y un procedimiento de restauración aprobado.
 
 Si el servidor usa Windows Server/IIS en lugar de Linux/Nginx, conserva las mismas variables y pasos de compilación/migración; cambia la unidad systemd y el proxy por los mecanismos institucionales de Windows.
+
+## Actualizar una versión ya desplegada
+
+Haz el despliegue desde una versión/tag revisado. Antes de aplicar cambios de esquema, confirma que existe un respaldo reciente de PostgreSQL y que se puede restaurar. Luego, desde la carpeta del repositorio:
+
+~~~bash
+cd /opt/proyectoservice
+git fetch --tags
+git checkout <TAG_O_COMMIT_APROBADO>
+pnpm install --frozen-lockfile
+pnpm --filter @satisfaccion/api build
+pnpm --filter @satisfaccion/web-vite build
+pnpm --filter @satisfaccion/api exec prisma migrate status
+pnpm --filter @satisfaccion/api exec prisma migrate deploy
+sudo systemctl restart proyectoservice-api
+sudo systemctl status proyectoservice-api
+sudo journalctl -u proyectoservice-api -n 100 --no-pager
+~~~
+
+Publica los archivos nuevos de `apps/web-vite/dist` en la ruta configurada en Nginx y recarga el proxy después de validar su configuración:
+
+~~~bash
+sudo cp -a apps/web-vite/dist/. /srv/proyectoservice/web/
+sudo nginx -t
+sudo systemctl reload nginx
+~~~
+
+Si `migrate status` reporta una base distinta de la esperada, migraciones fallidas o un historial que no coincide, detén el despliegue y revisa la conexión antes de continuar. No uses `migrate reset` en producción.
