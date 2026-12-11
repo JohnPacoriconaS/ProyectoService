@@ -66,7 +66,19 @@ En `apps/api/.env`, configura `JWT_SECRET` y `CSRF_SECRET` con valores aleatorio
 node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
 ```
 
-`JWT_SECRET` debe tener al menos 32 caracteres. `CSRF_SECRET` debe ser Base64URL y representar al menos 32 bytes aleatorios. Deja `ADMIN_WEB_ORIGINS=http://localhost:5173` para el panel local.
+`JWT_SECRET` debe tener al menos 32 caracteres. `CSRF_SECRET` debe ser Base64URL y representar al menos 32 bytes aleatorios. Genera dos valores distintos y reemplaza los marcadores correspondientes en `apps/api/.env`. Para este entorno, deja el origen del panel y las direcciones locales del widget así:
+
+```dotenv
+JWT_SECRET=REEMPLAZAR_POR_SECRETO_ALEATORIO_1
+CSRF_SECRET=REEMPLAZAR_POR_SECRETO_ALEATORIO_2
+ADMIN_WEB_ORIGINS=http://localhost:5173 frontend
+WIDGET_API_URL=http://127.0.0.1:3001 backend
+WIDGET_SDK_URL=http://127.0.0.1:4174/widget.js widget
+```
+
+Los dos secretos deben ser distintos y generados con el comando anterior. Las variables `WIDGET_API_URL` y `WIDGET_SDK_URL` se usan para la demo local del widget.
+
+El wrapper local configura `DATABASE_URL`, `REDIS_URL`, `HOST` y `PORT` para `upea_dev`, PostgreSQL/Redis Docker, `127.0.0.1` y `3001`. No uses la URL de ejemplo de `apps/api/.env.example` para conectar el proyecto local directamente; inicia la aplicación con los comandos de esta guía.
 
 No compartas ni agregues `docker.env.local`, `apps/api/.env` o `apps/api/.admin-seed.ps1` a Git. Están excluidos del repositorio. Para iniciar en Docker, usa los comandos de esta guía: los wrappers configuran `DATABASE_URL` con la base local aunque `apps/api/.env` contenga otra URL.
 
@@ -89,45 +101,32 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "& { .\scripts\start-
 
 El wrapper toma las credenciales de `docker.env.local` y ejecuta Prisma contra PostgreSQL local. No uses `prisma migrate reset` para una instalación normal: ese comando borra los datos.
 
-## 5. Crear la cuenta de administrador
+## 5. Crear la cuenta de administrador con el archivo seed
 
-Hazlo después de aplicar las migraciones. Abre PowerShell en la raíz de `ProyectoService` y ejecuta:
+Después de aplicar las migraciones, completa `apps/api/.admin-seed.ps1` con los datos del administrador. El archivo debe definir estos tres valores:
 
 ```powershell
-pnpm.cmd admin:bootstrap:local
+$env:LOCAL_ADMIN_FULL_NAME = 'Nombre Apellido'
+$env:LOCAL_ADMIN_EMAIL = 'admin@universidad.edu'
+$env:LOCAL_ADMIN_PASSWORD = 'REEMPLAZAR_POR_TU_CONTRASENA_SEGURA'
 ```
 
-El asistente te guía por estos pasos:
-
-1. Escribe el nombre y apellido que se mostrarán en el panel.
-2. Escribe el correo que usarás como usuario para iniciar sesión. El sistema lo guarda en minúsculas.
-3. Escribe una contraseña de entre 16 y 128 caracteres y vuelve a escribirla para confirmarla. Mientras escribes no aparecerán caracteres en pantalla.
-4. Espera el mensaje `Administrador local creado. No se mostraron las credenciales.`
-
-Ejemplo de los datos que te pedirá (usa tus propios datos; no copies una contraseña de ejemplo):
-
-```text
-Nombre completo del administrador: Nombre Apellido
-Correo del administrador: admin@universidad.edu
-Nueva contraseña (16-128 caracteres): [escritura oculta]
-Repita la contraseña: [escritura oculta]
-```
-
-El correo será el usuario para entrar; no hay un nombre de usuario separado. Usa una contraseña única guardada en un gestor de contraseñas. La contraseña se almacena como hash y el comando no la imprime. El inicializador crea el rol `admin` si todavía no existe.
-
-Por seguridad, el inicializador valida que la conexión sea exactamente a PostgreSQL local `upea_dev`, usuario `upea_dev`, puerto `55432`. Si ya existe una cuenta con ese correo, no la modifica ni cambia su contraseña. Si falla, revisa primero que el paso 4 de migraciones haya terminado correctamente.
-
-Para crear el administrador con el archivo seed, primero debes completar estos tres datos en `apps/api/.admin-seed.ps1`: `LOCAL_ADMIN_FULL_NAME`, `LOCAL_ADMIN_EMAIL` y `LOCAL_ADMIN_PASSWORD`. El archivo de ejemplo trae marcadores `REEMPLAZAR_...`; sustitúyelos por el nombre completo, un correo válido y una contraseña real de 16 a 128 caracteres. No ejecutes el comando dejando los marcadores del ejemplo.
-
-Créalo solo si todavía no existe y edítalo antes de ejecutar el bootstrap:
+Usa tu nombre, un correo válido y una contraseña propia de 16 a 128 caracteres. No copies el marcador como contraseña. Para preparar el archivo desde el ejemplo, hazlo solo si todavía no existe:
 
 ```powershell
 Copy-Item apps/api/.admin-seed.ps1.example apps/api/.admin-seed.ps1
 notepad apps/api/.admin-seed.ps1
+```
+
+Abre el archivo, reemplaza los tres marcadores y guarda. Si `apps/api/.admin-seed.ps1` ya existe, edítalo sin copiar encima. Luego ejecuta desde la raíz:
+
+```powershell
 pnpm.cmd admin:bootstrap:local
 ```
 
-Si prefieres no guardar la contraseña en un archivo, no crees `.admin-seed.ps1`: ejecuta `pnpm.cmd admin:bootstrap:local` y escribe los datos cuando los pida la terminal. Si usas el seed, recuerda que guarda la contraseña en texto mientras exista: no lo compartas, no lo subas a Git y elimínalo después de crear la cuenta. Si el archivo ya existe, edítalo; no lo copies encima.
+Ese comando compila la API y ejecuta la creación usando los valores del seed; no te pide el nombre, correo ni contraseña en la terminal. Al terminar debe mostrar `Administrador local creado. No se mostraron las credenciales.` El correo será el usuario para iniciar sesión. El comando valida que la conexión sea a `upea_dev` local, crea el rol `admin` si hace falta y no modifica cuentas existentes.
+
+El seed contiene la contraseña en texto mientras exista. No lo compartas ni lo subas a Git; después de crear la cuenta, elimina el archivo o borra su contraseña. El inicializador local solo permite conectarse a `upea_dev`, con usuario `upea_dev` y puerto `55432`.
 
 ## 6. Iniciar la API y el panel
 
@@ -137,7 +136,38 @@ pnpm.cmd start:local
 
 Cuando ambos servicios estén listos, abre <http://localhost:5173/admin> e inicia sesión con el correo y la contraseña creados en el paso anterior. La API escucha en `http://localhost:3001` y Vite envía sus solicitudes `/api` a esa API.
 
-En la pantalla de acceso escribe el correo completo usado al crear el administrador y su contraseña. Si la cuenta no entra, confirma que estás abriendo `/admin`, que migraciones finalizaron y que `pnpm.cmd admin:bootstrap:local` mostró el mensaje de creación correcta.
+En la pantalla de acceso escribe el correo completo y la contraseña que colocaste en `.admin-seed.ps1`. Si la cuenta no entra, confirma que las migraciones finalizaron y que el bootstrap mostró el mensaje de creación correcta.
+
+## Direcciones locales de API, panel y widget
+
+| Componente | Dirección local | Uso |
+|---|---|---|
+| Panel web (frontend) | `http://localhost:5173/admin` | Administrar sistemas e iniciar sesión. |
+| API (backend) | `http://127.0.0.1:3001` | La API NestJS. El panel envía sus llamadas por `/api` y Vite las reenvía a esta dirección. |
+| Demo del widget | `http://127.0.0.1:4174/?scenario=LOGIN` | Probar el widget local después de compilar el SDK y registrar una integración. |
+| Archivo SDK en la demo | `http://127.0.0.1:4174/widget.js` | Bundle local que carga la demo. |
+
+Para que el panel muestre las direcciones locales del widget, agrega o actualiza estas variables en `apps/api/.env`:
+
+```dotenv
+ADMIN_WEB_ORIGINS=http://localhost:5173
+WIDGET_API_URL=http://127.0.0.1:3001
+WIDGET_SDK_URL=http://127.0.0.1:4174/widget.js
+```
+
+El script `pnpm.cmd start:local` ya configura la API en el puerto `3001` y el proxy del frontend. No hace falta definir una variable `VITE_API_URL`.
+
+Para iniciar la demo, primero crea un sistema y su integración desde el panel, permite el origen exacto `http://127.0.0.1:4174`, y conserva el `integrationId` y la API key local. Luego, en otra ventana de PowerShell:
+
+```powershell
+pnpm.cmd --filter @satisfaccion/widget build
+$env:DEMO_API_URL = 'http://127.0.0.1:3001'
+$env:DEMO_PORT = '4174'
+$env:DEMO_INTEGRATION_KEYS = '{"LOGIN":{"apiKey":"<API_KEY_LOCAL>","integrationId":"<INTEGRATION_UUID>"}}'
+pnpm.cmd --filter @satisfaccion/widget demo
+```
+
+Reemplaza los dos marcadores por las credenciales de desarrollo y abre la URL de la demo de la tabla. Mantén la API key solo en esa terminal local: no la pongas en `.env` del frontend, archivos versionados ni código del navegador. La demo simula el inicio de sesión; no usa el login institucional real. Consulta [la guía del widget](apps/widget/demo/README.md) para los otros escenarios.
 
 Detén la API y el panel con `Ctrl+C`. Para detener PostgreSQL y Redis sin borrar sus volúmenes:
 
